@@ -14,6 +14,9 @@ async function authorize(req,res){
  let response;try{response=await fetch(cfg.url+"/auth/v1/user",{headers:{apikey:cfg.anon,Authorization:"Bearer "+token}});}catch{send(res,502,{error:"Authentication service unavailable."});return null;}
  if(!response.ok){send(res,401,{error:"Session invalid or expired."});return null;}
  const user=await response.json();if(!user||!user.id){send(res,401,{error:"Could not verify the signed-in user."});return null;}
+ const ownerId=process.env.AI_HQ_OWNER_USER_ID;
+ if(!ownerId){send(res,503,{error:"AI HQ owner identity is not configured."});return null;}
+ if(user.id!==ownerId){send(res,403,{error:"This account is not authorized for the private AI HQ workspace."});return null;}
  return {...cfg,userId:user.id,token};
 }
 async function db(ctx,table,method,query,body){
