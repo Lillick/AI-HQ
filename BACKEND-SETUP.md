@@ -9,8 +9,8 @@ Create a brand-new Supabase project dedicated to AI HQ. Never select, pause, rep
 Set these for the AI HQ project only, in Vercel Project → Settings → Environment Variables:
 - `SUPABASE_URL`: URL of the dedicated AI HQ Supabase project.
 - `SUPABASE_ANON_KEY`: publishable/anon key for that project.
-- `SUPABASE_SERVICE_ROLE_KEY`: secret service-role key. Server-side only; never prefix with `NEXT_PUBLIC_`, never put in HTML, Git, screenshots, or chat.
-- `AI_HQ_OWNER_USER_ID`: exact UUID of the owner's Supabase Auth user. Must be obtained from the authenticated account, never guessed.
+- `AI_HQ_OWNER_USER_ID`: exact UUID of the owner's Supabase Auth user. Find it in Supabase → Authentication → Users. Never guess it or share it in chat.
+- `OPENAI_API_KEY`: OpenAI API secret. Server-side only; never prefix with `NEXT_PUBLIC_`, never put in HTML, Git, screenshots, or chat.
 
 Do not populate these with NÄTVERKET or HÄNG credentials.
 
@@ -31,7 +31,7 @@ Do not populate these with NÄTVERKET or HÄNG credentials.
 - `DELETE /api/ai-hq-data?resource=...&id=<uuid>`
 - `POST /api/ai-hq-run` processes at most one queued AI job after an explicit cost confirmation. Results are saved as `needs_approval`; this endpoint cannot send email, publish, invoice, purchase or change production.
 
-Every request requires `Authorization: Bearer <Supabase access token>`. The server validates the token with Supabase Auth, compares its user ID to `AI_HQ_OWNER_USER_ID`, and only then uses the server-only secret key. Missing configuration fails closed with HTTP 503. Non-owner sessions receive HTTP 403.
+Every data and AI-job request requires `Authorization: Bearer <Supabase access token>`. The server validates the token with Supabase Auth and compares its user ID to `AI_HQ_OWNER_USER_ID`. Database access uses the authenticated user's token and RLS policies; no service-role key is needed. Missing owner configuration fails closed with HTTP 503. Non-owner sessions receive HTTP 403.
 
 ## AI job runtime
 - The dashboard can create eight starter jobs for COO, Research, Analysis, Sales, Web, Marketing, Finance and QA.
