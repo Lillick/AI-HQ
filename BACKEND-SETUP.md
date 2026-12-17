@@ -24,13 +24,21 @@ Do not populate these with NÄTVERKET or HÄNG credentials.
 7. Do not load real customer, bank, or accounting data until restore and access tests pass.
 
 ## Server API
-- `GET /api/ai-hq-health` reports configuration presence only.
+- `GET /api/ai-hq-health` reports configuration presence only; it never returns secrets.
 - `GET /api/ai-hq-data?resource=tasks|leads|approvals|finance|jobs`
-- `POST /api/ai-hq-data?resource=tasks|leads|approvals|finance`
+- `POST /api/ai-hq-data?resource=tasks|leads|approvals|finance|jobs`
 - `PATCH /api/ai-hq-data?resource=...&id=<uuid>`
 - `DELETE /api/ai-hq-data?resource=...&id=<uuid>`
+- `POST /api/ai-hq-run` processes at most one queued AI job after an explicit cost confirmation. Results are saved as `needs_approval`; this endpoint cannot send email, publish, invoice, purchase or change production.
 
 Every request requires `Authorization: Bearer <Supabase access token>`. The server validates the token with Supabase Auth, compares its user ID to `AI_HQ_OWNER_USER_ID`, and only then uses the server-only secret key. Missing configuration fails closed with HTTP 503. Non-owner sessions receive HTTP 403.
+
+## AI job runtime
+- The dashboard can create eight starter jobs for COO, Research, Analysis, Sales, Web, Marketing, Finance and QA.
+- Each manual run makes one bounded OpenAI API request using `gpt-4.1-mini` with a 500-token output limit. OpenAI API usage is billed separately from ChatGPT.
+- A job result is saved for owner review. No autonomous loop, web search, email, calendar, publishing, invoicing, payments or production deployment is enabled.
+- Research jobs produce a research plan only; this runtime has no live web-search tool and must not invent prospects or evidence.
+- The dashboard asks for confirmation before every model call. Do not add a cron worker until cost limits, monitoring and owner controls are separately reviewed.
 
 ## Important boundaries
 - This API persists owner workspace records; it does not run AI agents.
