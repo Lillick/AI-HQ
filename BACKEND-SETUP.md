@@ -1,5 +1,17 @@
 # AI HQ – backend setup and activation
 
+## Verified status — 2026-12-19
+
+- The dedicated AI HQ Supabase project is active and healthy in the EU region.
+- The six workspace tables plus the owner allowlist table exist; RLS is enabled on all seven tables.
+- The workspace currently contains eight tasks, eight queued AI jobs, and three activity records.
+- Vercel has the Supabase URL, public anon key, and owner identity configuration for the AI HQ project.
+- `OPENAI_API_KEY` is present as a variable name but its value is empty. Paid model execution is therefore not ready.
+- The free-work endpoint creates clearly labelled, rule-based work templates without an OpenAI request or API charge. It is not autonomous AI research and does not verify prospects.
+- The owner-only login and data APIs are implemented. External actions remain disabled and every AI result requires owner review.
+
+**Next activation step:** the owner must add an OpenAI API key in the AI HQ Vercel project only, if paid model execution is wanted. Do not copy keys into chat or Git. No additional Supabase project is needed for the current AI HQ workspace.
+
 **Current state:** backend code and database migration prepared; not connected to a live AI HQ database yet.
 
 ## Isolation rule
