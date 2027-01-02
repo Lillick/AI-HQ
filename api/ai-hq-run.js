@@ -79,9 +79,13 @@ module.exports = async function handler(req,res) {
     });
     const result = await response.json().catch(()=>({}));
     if (!response.ok) {
+      const upstreamError = result && result.error && typeof result.error === "object" ? result.error : {};
+      const safeCode = String(upstreamError.code || upstreamError.type || "unknown").replace(/[^a-zA-Z0-9_.-]/g,"").slice(0,80);
+      const requestId = String(response.headers.get("x-request-id") || "").replace(/[^a-zA-Z0-9_-]/g,"").slice(0,100);
+      const diagnostic = "OpenAI HTTP " + response.status + " · " + safeCode + (requestId ? " · request " + requestId : "");
       await db(ctx,"ai_hq_jobs","PATCH","id=eq."+job.id+"&owner_id=eq."+ctx.userId,
-        {status:"failed",finished_at:new Date().toISOString(),error_summary:"AI-leverantören svarade med fel. Kontrollera API-konfigurationen."});
-      return send(res,502,{error:"AI-anropet misslyckades. Kontrollera API-nyckel och fakturering i OpenAI."});
+        {status:"failed",finished_at:new Date().toISOString(),error_summary:diagnostic});
+      return send(res,502,{error:"AI-anropet misslyckades.",diagnostic:{provider:"OpenAI",http_status:response.status,code:safeCode,request_id:requestId||null},hint:"Kontrollera att API-nyckeln är aktiv, har rätt projektbehörighet och att API-kontot har tillgänglig budget. Dela aldrig själva nyckeln."});
     }
     const text = outputText(result);
     if (!text) throw new Error("Empty model output");
